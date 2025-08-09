@@ -1,0 +1,385 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Badr's Restaurant - Machraa Belksiri</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <!-- Google Fonts pour Noto Serif -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Serif', serif;
+      background-color: #f8f1e9;
+      color: #3c2f2f;
+    }
+    .navbar {
+      background-color: #a66f2e;
+    }
+    .nav-link {
+      color: #fff !important;
+    }
+    /* Style du logo */
+    .navbar-logo {
+      display: inline-flex;
+      align-items: center;
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-decoration: none;
+      position: relative;
+      padding: 12px 15px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .navbar-logo span {
+      position: relative;
+      z-index: 1;
+    }
+    .navbar-logo::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -12px;
+      width: 10px;
+      height: 10px;
+      background-color: #f8f1e9;
+      transform: translateY(-50%) rotate(45deg);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+    .navbar-logo::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: -12px;
+      width: 10px;
+      height: 10px;
+      background-color: #f8f1e9;
+      transform: translateY(-50%) rotate(45deg);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+    .navbar-logo:hover {
+      color: #fff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+      transition: text-shadow 0.3s ease;
+    }
+    .navbar-logo:hover::before,
+    .navbar-logo:hover::after {
+      background-color: #fff;
+      transform: translateY(-50%) rotate(45deg) scale(1.2);
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+    @media (max-width: 576px) {
+      .navbar-logo {
+        font-size: 1.3rem;
+        padding: 8px 10px;
+      }
+      .navbar-logo::before,
+      .navbar-logo::after {
+        width: 8px;
+        height: 8px;
+      }
+    }
+    .hero {
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+    }
+    .section-title {
+      color: #a66f2e;
+      font-weight: bold;
+      margin-bottom: 2rem;
+    }
+    .card {
+      border: none;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card-img-top {
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px 8px 0 0;
+    }
+    .btn-primary {
+      background-color: #a66f2e;
+      border-color: #a66f2e;
+    }
+    .btn-primary:hover {
+      background-color: #8b5b24;
+      border-color: #8b5b24;
+    }
+    footer {
+      background-color: #3c2f2f;
+      color: #fff;
+      padding: 2rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Scripts nécessaires -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+  <script type="text/babel">
+    // Filtrer la console pour supprimer l'avertissement Babel
+    (function() {
+      const originalWarn = console.warn;
+      console.warn = function(message) {
+        if (typeof message === 'string' && message.includes('You are using the in-browser Babel transformer')) {
+          return;
+        }
+        originalWarn.apply(console, arguments);
+      };
+    })();
+
+    // Vérification des dépendances
+    if (typeof React === 'undefined' || typeof ReactDOM === 'undefined' || typeof Babel === 'undefined') {
+      console.error('Erreur : Une ou plusieurs dépendances (React, ReactDOM, Babel) ne sont pas chargées.');
+      document.getElementById('root').innerHTML = '<h1>Erreur de chargement. Veuillez vérifier votre connexion Internet ou essayer un autre navigateur.</h1>';
+    }
+
+    function Navbar() {
+      return (
+        <nav className="navbar navbar-expand-lg fixed-top">
+          <div className="container">
+            <a className="navbar-logo" href="#">
+              <span>Badr's Restaurant</span>
+            </a>
+            <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+              <span className="navbar-toggler-icon"></span>
+            </button>
+            <div className="collapse navbar-collapse" id="navbarNav">
+              <ul className="navbar-nav ms-auto">
+                <li className="nav-item"><a className="nav-link" href="#home">Accueil</a></li>
+                <li className="nav-item"><a className="nav-link" href="#menu">Menu</a></li>
+                <li className="nav-item"><a className="nav-link" href="#location">Localisation</a></li>
+                <li className="nav-item"><a className="nav-link" href="#contact">Contact</a></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+      );
+    }
+
+    function Hero() {
+      return (
+        <section id="home" className="hero">
+          <div>
+            <h1>Bienvenue chez Badr's Restaurant</h1>
+            <p>Découvrez une cuisine marocaine moderne et authentique à Machraa Belksiri</p>
+            <a href="#menu" className="btn btn-primary btn-lg">Voir le Menu</a>
+          </div>
+        </section>
+      );
+    }
+
+    function Menu() {
+      const dishes = [
+        {
+          name: "Tajine d’agneau aux pruneaux",
+          price: "120 MAD",
+          description: "Un tajine savoureux avec des pruneaux sucrés et des amandes, servi dans un pot en argile traditionnel.",
+          image: "https://images.unsplash.com/photo-1608501097096-4b261a3dd846"
+        },
+        {
+          name: "Couscous royal",
+          price: "150 MAD",
+          description: "Couscous traditionnel avec une variété de viandes, légumes et pois chiches.",
+          image: "https://images.pexels.com/photos/13246188/pexels-photo-13246188.jpeg"
+        },
+        {
+          name: "Pastilla au poulet",
+          price: "100 MAD",
+          description: "Pâtisserie croustillante farcie de poulet, d’amandes et parfumée à la cannelle.",
+          image: "https://images.pexels.com/photos/13246192/pexels-photo-13246192.jpeg"
+        },
+        {
+          name: "Harira",
+          price: "50 MAD",
+          description: "Soupe consistante à base de tomates, lentilles, pois chiches et épices, idéale pour le Ramadan.",
+          image: "https://images.unsplash.com/photo-1617298408472-58aa6cb7b8ce"
+        },
+        {
+          name: "Tajine de poulet aux citrons confits et olives",
+          price: "110 MAD",
+          description: "Tajine de poulet avec des citrons confits acidulés et des olives vertes.",
+          image: "https://images.pexels.com/photos/13246190/pexels-photo-13246190.jpeg"
+        },
+        {
+          name: "Briouates aux légumes",
+          price: "80 MAD",
+          description: "Triangles de pâte croustillante farcis de légumes épicés.",
+          image: "https://images.unsplash.com/photo-1624977745390-6d2c4b3a4e0f"
+        }
+      ];
+
+      return (
+        <section id="menu" className="py-5">
+          <div className="container">
+            <h2 className="section-title text-center">Notre Menu</h2>
+            <div className="row">
+              {dishes.map((dish, index) => (
+                <div key={index} className="col-md-4 mb-4">
+                  <div className="card">
+                    <img src={dish.image} className="card-img-top" alt={dish.name} />
+                    <div className="card-body">
+                      <h5 className="card-title">{dish.name}</h5>
+                      <h6 className="card-subtitle mb-2 text-muted">{dish.price}</h6>
+                      <p className="card-text">{dish.description}</p>
+                      <button className="btn btn-primary" onClick={() => alert('Commande en ligne à venir !')}>Commander</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Location() {
+      return (
+        <section id="location" className="py-5 bg-light">
+          <div className="container">
+            <h2 className="section-title text-center">Où nous trouver</h2>
+            <div className="row">
+              <div className="col-12">
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3237.819199073231!2d-6.103614684682104!3d34.57235518046575!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzTCsDM0JzIwLjUiTiA2wrAwNicxMi4wIlc!5e0!3m2!1sfr!2sma!4v1696951234567!5m2!1sfr!2sma"
+                  width="100%"
+                  height="450"
+                  style={{ border: 0 }}
+                  allowFullScreen=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Contact() {
+      return (
+        <section id="contact" className="py-5">
+          <div className="container">
+            <h2 className="section-title text-center">Contactez-nous</h2>
+            <div className="row">
+              <div className="col-md-6">
+                <h4>Informations de contact</h4>
+                <p><strong>Téléphone :</strong> +212 123 456 789</p>
+                <p><strong>WhatsApp :</strong> +212 987 654 321</p>
+                <p><strong>Email :</strong> contact@badrsrestaurant.ma</p>
+                <p><strong>Adresse :</strong> Rue Principale, Machraa Belksiri, Maroc</p>
+              </div>
+              <div className="col-md-6">
+                <h4>Envoyez-nous un message</h4>
+                <form>
+                  <div className="mb-3">
+                    <label htmlFor="name" className="form-label">Nom</label>
+                    <input type="text" className="form-control" id="name" placeholder="Votre nom" />
+                  </div>
+                  <div className="mb-3">
+                    <label htmlFor="email" className="form-label">Email</label>
+                    <input type="email" className="form-control" id="email" placeholder="Votre email" />
+                  </div>
+                  <div className="mb-3">
+                    <label htmlFor="message" className="form-label">Message</label>
+                    <textarea className="form-control" id="message" rows="4" placeholder="Votre message"></textarea>
+                  </div>
+                  <button type="button" className="btn btn-primary" onClick={() => alert('Message envoyé !')}>Envoyer</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    function Footer() {
+      return (
+        <footer className="text-center">
+          <p>&copy; 2025 Badr's Restaurant. Tous droits réservés.</p>
+        </footer>
+      );
+    }
+
+    function App() {
+      return (
+        <div>
+          <Navbar />
+          <Hero />
+          <Menu />
+          <Location />
+          <Contact />
+          <Footer />
+        </div>
+      );
+    }
+
+    // Rendu de l'application
+    try {
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    } catch (error) {
+      console.error('Erreur lors du rendu de l\'application :', error);
+      document.getElementById('root').innerHTML = '<h1>Erreur de rendu. Veuillez vérifier la console pour plus de détails.</h1>';
+    }
+  </script>
+</body>
+</html>
